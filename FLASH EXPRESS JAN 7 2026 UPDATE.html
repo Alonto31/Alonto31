@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<!-- saved from url=(0075)file:///C:/Users/Administrator/Downloads/deepseek_html_20260108_fba4c4.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rider &amp; DCO Management System</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f5f7fb; margin:0; }
+  header { background:#2b3e50; color:#fff; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
+  .login-box { max-width:420px; margin:60px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+  input, select { width:100%; padding:8px 10px; margin-bottom:8px; border-radius:6px; border:1px solid #d1d5db; box-sizing:border-box; }
+  button { border:0; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:600; }
+  .btn-primary { background:#2563eb; color:#fff; }
+  .btn-add { background:#10b981; color:#fff; }
+  .btn-edit { background:#f59e0b; color:#fff; }
+  .btn-delete { background:#ef4444; color:#fff; }
+  .container { max-width:1100px; margin:18px auto; padding:0 12px; }
+  .tab-menu { display:flex; gap:8px; padding:12px; background:#eef2ff; border-radius:8px; flex-wrap:wrap; }
+  .tab-menu button { background:#fff; border:1px solid #e6e9ef; padding:8px 12px; border-radius:8px; }
+  .tab-content { display:none; background:#fff; margin-top:12px; padding:14px; border-radius:8px; box-shadow:0 2px 6px rgba(16,24,40,0.04); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { padding:8px 10px; border:1px solid #e6e9ef; text-align:left; }
+  .small { font-size:0.9rem; color:#374151; }
+  .flex { display:flex; gap:8px; align-items:center; }
+  .right { text-align:right; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:50; }
+  .modal .card { background:#fff; padding:16px; border-radius:8px; width:520px; max-width:95%; }
+  .muted { color:#6b7280; font-size:0.9rem; }
+  .top-actions { display:flex; gap:8px; align-items:center; }
+  .back-btn { background:#6b7280; color:#fff; padding:6px 10px; border-radius:6px; }
+  .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 12px; }
+  .preview-table { max-height: 300px; overflow-y: auto; border: 1px solid #e6e9ef; border-radius: 6px; margin: 10px 0; }
+  .warning { color: #ef4444; font-weight: bold; }
+  .success { color: #10b981; font-weight: bold; }
+  .rider-count { background: #2563eb; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; margin-left: 8px; }
+  .search-box { flex: 1; max-width: 300px; }
+  @media(max-width:720px){ .tab-menu{ overflow:auto } }
+</style>
+</head>
+<body>
+<header>
+  <div><strong>Rider &amp; DCO Management System</strong></div>
+  <div class="top-actions">
+    <div id="userRoleDisplay" class="small muted">Logged in as: omaima (superadmin)</div>
+    <button id="logoutBtn" onclick="logout()" style="display: inline-block; background: rgb(239, 68, 68); color: rgb(255, 255, 255); padding: 6px 8px; border-radius: 6px;">Logout</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div id="loginBox" class="login-box" style="display: none;">
+  <h3 style="margin:6px 0 12px 0">Login</h3>
+  <input id="username" placeholder="Username" autocomplete="username">
+  <input id="password" placeholder="Password" type="password" autocomplete="current-password">
+  <button class="btn-primary" onclick="login()" style="width:100%;">Login</button>
+  <p class="muted" style="margin-top:10px;">(Credentials are secure and not shown on this page.)</p>
+</div>
+
+<!-- APP -->
+<div id="app" style="display: block;">
+  <div class="container">
+    <div id="tabMenu" class="tab-menu">
+    <button onclick="showTab(&#39;dashboard&#39;)">🏠 Dashboard</button>
+    <button onclick="showTab(&#39;riders&#39;)">👥 Riders</button>
+    <button onclick="showTab(&#39;dco&#39;)">👷‍♂️ DCO Daily Duty</button>
+    <button onclick="showTab(&#39;weekly&#39;)">📅 Weekly Summary</button>
+    <button onclick="showTab(&#39;import&#39;)">📤 Import Deliveries</button>
+    <button onclick="showTab(&#39;settings&#39;)">⚙️ Settings</button></div>
+
+    <!-- Dashboard -->
+    <div id="tab-dashboard" class="tab-content" style="display: block;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📊 Dashboard</h3>
+        <div>
+          <button class="btn-add" onclick="exportAllTransactionsCSV()">Download All Records (Excel)</button>
+        </div>
+      </div>
+
+      <div id="dashboardSummary" class="small">Rates: Pouch = ₱10, Bulky = ₱15, DCO/day = ₱460. Current month: 2026-01. Logged-in:  ().</div>
+
+      <h4 style="margin-top:12px;">Per Rider Summary (Current Month)</h4>
+      <table id="dashboardTable">
+        <thead><tr><th>Rider</th><th class="right">Pouches</th><th class="right">Bulky</th><th class="right">Total (₱)</th><th class="right">Cash Advance (₱)</th><th class="right">Net (₱)</th></tr></thead>
+        <tbody><tr>
+      <td>SND_FRANKLIN M.  DELOSO  JR(560411)</td>
+      <td class="right">318</td>
+      <td class="right">36</td>
+      <td class="right">3720</td>
+      <td class="right">4707</td>
+      <td class="right">-987</td>
+    </tr><tr>
+      <td>SND_NOR HAM  DIMA  ALIBASIR(560113)</td>
+      <td class="right">353</td>
+      <td class="right">46</td>
+      <td class="right">4220</td>
+      <td class="right">76</td>
+      <td class="right">4144</td>
+    </tr><tr>
+      <td>SND_Romeo Tecson(564315)</td>
+      <td class="right">302</td>
+      <td class="right">43</td>
+      <td class="right">3665</td>
+      <td class="right">2610</td>
+      <td class="right">1055</td>
+    </tr><tr>
+      <td>SND_JENIEL  SERONDO(564324)</td>
+      <td class="right">111</td>
+      <td class="right">6</td>
+      <td class="right">1200</td>
+      <td class="right">76</td>
+      <td class="right">1124</td>
+    </tr><tr>
+      <td>SND_JUHARY  C.  AMER(560115)</td>
+      <td class="right">436</td>
+      <td class="right">84</td>
+      <td class="right">5620</td>
+      <td class="right">2076</td>
+      <td class="right">3544</td>
+    </tr><tr>
+      <td>SND_JOHN  CLYDE  TUBAT(573289)</td>
+      <td class="right">232</td>
+      <td class="right">16</td>
+      <td class="right">2560</td>
+      <td class="right">1111</td>
+      <td class="right">1449</td>
+    </tr><tr>
+      <td>SND_ALFREDO  M.  DACUP(561186)</td>
+      <td class="right">228</td>
+      <td class="right">40</td>
+      <td class="right">2880</td>
+      <td class="right">2438</td>
+      <td class="right">442</td>
+    </tr><tr>
+      <td>SND_ALINADER  D.  AMEN(566534)</td>
+      <td class="right">247</td>
+      <td class="right">16</td>
+      <td class="right">2710</td>
+      <td class="right">0</td>
+      <td class="right">2710</td>
+    </tr><tr>
+      <td>SND_ABDALANIE  B.  KARIM(560108)</td>
+      <td class="right">174</td>
+      <td class="right">21</td>
+      <td class="right">2055</td>
+      <td class="right">76</td>
+      <td class="right">1979</td>
+    </tr><tr>
+      <td>SND_NORHAN S. ANTO(573164)</td>
+      <td class="right">184</td>
+      <td class="right">22</td>
+      <td class="right">2170</td>
+      <td class="right">0</td>
+      <td class="right">2170</td>
+    </tr><tr>
+      <td>SND_AMIRAH BARA MACABATO(573830)</td>
+      <td class="right">342</td>
+      <td class="right">25</td>
+      <td class="right">3795</td>
+      <td class="right">0</td>
+      <td class="right">3795</td>
+    </tr><tr>
+      <td>SND_JHUHARIE  M.  DUMOL(577198)</td>
+      <td class="right">190</td>
+      <td class="right">16</td>
+      <td class="right">2140</td>
+      <td class="right">1890</td>
+      <td class="right">250</td>
+    </tr><tr>
+      <td>SND_ABU NASSIF  S.  MACABATO(560110)</td>
+      <td class="right">105</td>
+      <td class="right">7</td>
+      <td class="right">1155</td>
+      <td class="right">0</td>
+      <td class="right">1155</td>
+    </tr><tr>
+      <td>SND_DEOGRACIAS JR T. JUGAN(566770)</td>
+      <td class="right">366</td>
+      <td class="right">29</td>
+      <td class="right">4095</td>
+      <td class="right">2700</td>
+      <td class="right">1395</td>
+    </tr><tr>
+      <td>SND_HAMDI  A. TAGO(560109)</td>
+      <td class="right">369</td>
+      <td class="right">48</td>
+      <td class="right">4410</td>
+      <td class="right">1000</td>
+      <td class="right">3410</td>
+    </tr><tr>
+      <td>SND_JESSIE  T.  OLASIMAN(573292)</td>
+      <td class="right">119</td>
+      <td class="right">6</td>
+      <td class="right">1280</td>
+      <td class="right">76</td>
+      <td class="right">1204</td>
+    </tr><tr>
+      <td>SND_JERRY P. SEBLERO(571111)</td>
+      <td class="right">279</td>
+      <td class="right">29</td>
+      <td class="right">3225</td>
+      <td class="right">2934</td>
+      <td class="right">291</td>
+    </tr><tr>
+      <td>SND_ALHASSANIE NADER MACABATO(574394)</td>
+      <td class="right">175</td>
+      <td class="right">13</td>
+      <td class="right">1945</td>
+      <td class="right">0</td>
+      <td class="right">1945</td>
+    </tr><tr>
+      <td>SND_JOHAIF  SARIPADA  GURO(571745)</td>
+      <td class="right">238</td>
+      <td class="right">12</td>
+      <td class="right">2560</td>
+      <td class="right">7000</td>
+      <td class="right">-4440</td>
+    </tr><tr>
+      <td>SND_NAEEM D. SARIPADA(562733)</td>
+      <td class="right">150</td>
+      <td class="right">21</td>
+      <td class="right">1815</td>
+      <td class="right">0</td>
+      <td class="right">1815</td>
+    </tr><tr>
+      <td>SND_ABDUL  NASSIB  MACABATO(573575)</td>
+      <td class="right">219</td>
+      <td class="right">27</td>
+      <td class="right">2595</td>
+      <td class="right">0</td>
+      <td class="right">2595</td>
+    </tr><tr>
+      <td>SND_JOVERT   BUTAY(570503)</td>
+      <td class="right">5</td>
+      <td class="right">1</td>
+      <td class="right">65</td>
+      <td class="right">0</td>
+      <td class="right">65</td>
+    </tr><tr>
+      <td>MOHAMMAD JASSIR BARA MACABATO(576979)</td>
+      <td class="right">2</td>
+      <td class="right">0</td>
+      <td class="right">20</td>
+      <td class="right">0</td>
+      <td class="right">20</td>
+    </tr><tr>
+      <td>SND_OMAIMA   ALONTO(487139)</td>
+      <td class="right">2</td>
+      <td class="right">0</td>
+      <td class="right">20</td>
+      <td class="right">0</td>
+      <td class="right">20</td>
+    </tr></tbody>
+        <tfoot>
+          <tr style="font-weight:bold;"><td>Overall</td><td id="ovPouch" class="right">5146</td><td id="ovBulky" class="right">564</td><td id="ovTotal" class="right">59920</td><td id="ovAdvance" class="right">28770</td><td id="ovNet" class="right">31150</td></tr>
+        </tfoot>
+      </table>
+
+      <h4 style="margin-top:18px;">Per DCO Summary (Current Month)</h4>
+      <table id="dcoSummaryTable">
+        <thead><tr><th>DCO</th><th class="right">Present Days</th><th class="right">Total Pay (₱)</th><th class="right">Cash Advance (₱)</th><th class="right">Net (₱)</th></tr></thead>
+        <tbody><tr>
+      <td>JUNREY (PRECIOUS)  ASENJO</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>LEA GRACE   ABONG  ANTON</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>KERBY   ABONG  EVEDIENTES</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr></tbody>
+        <tfoot>
+          <tr style="font-weight:bold;"><td>Overall</td><td id="dovDays" class="right">0</td><td id="dovPay" class="right">0</td><td id="dovAdvance" class="right">0</td><td id="dovNet" class="right">0</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Riders -->
+    <div id="tab-riders" class="tab-content" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>👥 Riders <span id="riderCount" class="rider-count">24</span></h3>
+        <div><button class="back-btn" onclick="showTab(&#39;dashboard&#39;)">🔙 Back to Dashboard</button></div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+        <div class="search-box">
+          <input id="riderSearch" placeholder="Search rider name..." style="margin:0;">
+        </div>
+        <input id="newRiderName" placeholder="Enter new rider name">
+        <button class="btn-add" onclick="addRider()">Add Rider</button>
+      </div>
+
+      <table id="riderListTable">
+        <thead><tr><th>#</th><th>Name</th><th>Actions</th></tr></thead>
+        <tbody><tr><td>1</td><td>SND_FRANKLIN M.  DELOSO  JR(560411)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_FRANKLIN M.  DELOSO  JR(560411)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_FRANKLIN M.  DELOSO  JR(560411)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>2</td><td>SND_NOR HAM  DIMA  ALIBASIR(560113)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_NOR HAM  DIMA  ALIBASIR(560113)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_NOR HAM  DIMA  ALIBASIR(560113)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>3</td><td>SND_Romeo Tecson(564315)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_Romeo Tecson(564315)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_Romeo Tecson(564315)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>4</td><td>SND_JENIEL  SERONDO(564324)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JENIEL  SERONDO(564324)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JENIEL  SERONDO(564324)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>5</td><td>SND_JUHARY  C.  AMER(560115)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JUHARY  C.  AMER(560115)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JUHARY  C.  AMER(560115)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>6</td><td>SND_JOHN  CLYDE  TUBAT(573289)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JOHN  CLYDE  TUBAT(573289)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JOHN  CLYDE  TUBAT(573289)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>7</td><td>SND_ALFREDO  M.  DACUP(561186)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ALFREDO  M.  DACUP(561186)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ALFREDO  M.  DACUP(561186)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>8</td><td>SND_ALINADER  D.  AMEN(566534)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ALINADER  D.  AMEN(566534)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ALINADER  D.  AMEN(566534)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>9</td><td>SND_ABDALANIE  B.  KARIM(560108)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ABDALANIE  B.  KARIM(560108)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ABDALANIE  B.  KARIM(560108)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>10</td><td>SND_NORHAN S. ANTO(573164)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_NORHAN S. ANTO(573164)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_NORHAN S. ANTO(573164)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>11</td><td>SND_AMIRAH BARA MACABATO(573830)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_AMIRAH BARA MACABATO(573830)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_AMIRAH BARA MACABATO(573830)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>12</td><td>SND_JHUHARIE  M.  DUMOL(577198)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JHUHARIE  M.  DUMOL(577198)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JHUHARIE  M.  DUMOL(577198)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>13</td><td>SND_ABU NASSIF  S.  MACABATO(560110)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ABU NASSIF  S.  MACABATO(560110)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ABU NASSIF  S.  MACABATO(560110)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>14</td><td>SND_DEOGRACIAS JR T. JUGAN(566770)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_DEOGRACIAS JR T. JUGAN(566770)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_DEOGRACIAS JR T. JUGAN(566770)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>15</td><td>SND_HAMDI  A. TAGO(560109)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_HAMDI  A. TAGO(560109)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_HAMDI  A. TAGO(560109)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>16</td><td>SND_JESSIE  T.  OLASIMAN(573292)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JESSIE  T.  OLASIMAN(573292)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JESSIE  T.  OLASIMAN(573292)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>17</td><td>SND_JERRY P. SEBLERO(571111)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JERRY P. SEBLERO(571111)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JERRY P. SEBLERO(571111)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>18</td><td>SND_ALHASSANIE NADER MACABATO(574394)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ALHASSANIE NADER MACABATO(574394)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ALHASSANIE NADER MACABATO(574394)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>19</td><td>SND_JOHAIF  SARIPADA  GURO(571745)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JOHAIF  SARIPADA  GURO(571745)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JOHAIF  SARIPADA  GURO(571745)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>20</td><td>SND_NAEEM D. SARIPADA(562733)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_NAEEM D. SARIPADA(562733)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_NAEEM D. SARIPADA(562733)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>21</td><td>SND_ABDUL  NASSIB  MACABATO(573575)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_ABDUL  NASSIB  MACABATO(573575)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_ABDUL  NASSIB  MACABATO(573575)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>22</td><td>SND_JOVERT   BUTAY(570503)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_JOVERT   BUTAY(570503)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_JOVERT   BUTAY(570503)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>23</td><td>MOHAMMAD JASSIR BARA MACABATO(576979)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;MOHAMMAD JASSIR BARA MACABATO(576979)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;MOHAMMAD JASSIR BARA MACABATO(576979)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr><tr><td>24</td><td>SND_OMAIMA   ALONTO(487139)</td><td>
+      <button class="btn-edit" onclick="editRiderName(&#39;SND_OMAIMA   ALONTO(487139)&#39;)">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider(&#39;SND_OMAIMA   ALONTO(487139)&#39;)" style="background:#6b7280;color:#fff;">History</button>
+    </td></tr></tbody>
+      </table>
+
+      <h4 style="margin-top:12px;">Add Transaction (Current Month)</h4>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;margin-top:8px;">
+        <select id="histRiderSelect" style="min-width:200px;"><option value="SND_FRANKLIN M.  DELOSO  JR(560411)">SND_FRANKLIN M.  DELOSO  JR(560411)</option><option value="SND_NOR HAM  DIMA  ALIBASIR(560113)">SND_NOR HAM  DIMA  ALIBASIR(560113)</option><option value="SND_Romeo Tecson(564315)">SND_Romeo Tecson(564315)</option><option value="SND_JENIEL  SERONDO(564324)">SND_JENIEL  SERONDO(564324)</option><option value="SND_JUHARY  C.  AMER(560115)">SND_JUHARY  C.  AMER(560115)</option><option value="SND_JOHN  CLYDE  TUBAT(573289)">SND_JOHN  CLYDE  TUBAT(573289)</option><option value="SND_ALFREDO  M.  DACUP(561186)">SND_ALFREDO  M.  DACUP(561186)</option><option value="SND_ALINADER  D.  AMEN(566534)">SND_ALINADER  D.  AMEN(566534)</option><option value="SND_ABDALANIE  B.  KARIM(560108)">SND_ABDALANIE  B.  KARIM(560108)</option><option value="SND_NORHAN S. ANTO(573164)">SND_NORHAN S. ANTO(573164)</option><option value="SND_AMIRAH BARA MACABATO(573830)">SND_AMIRAH BARA MACABATO(573830)</option><option value="SND_JHUHARIE  M.  DUMOL(577198)">SND_JHUHARIE  M.  DUMOL(577198)</option><option value="SND_ABU NASSIF  S.  MACABATO(560110)">SND_ABU NASSIF  S.  MACABATO(560110)</option><option value="SND_DEOGRACIAS JR T. JUGAN(566770)">SND_DEOGRACIAS JR T. JUGAN(566770)</option><option value="SND_HAMDI  A. TAGO(560109)">SND_HAMDI  A. TAGO(560109)</option><option value="SND_JESSIE  T.  OLASIMAN(573292)">SND_JESSIE  T.  OLASIMAN(573292)</option><option value="SND_JERRY P. SEBLERO(571111)">SND_JERRY P. SEBLERO(571111)</option><option value="SND_ALHASSANIE NADER MACABATO(574394)">SND_ALHASSANIE NADER MACABATO(574394)</option><option value="SND_JOHAIF  SARIPADA  GURO(571745)">SND_JOHAIF  SARIPADA  GURO(571745)</option><option value="SND_NAEEM D. SARIPADA(562733)">SND_NAEEM D. SARIPADA(562733)</option><option value="SND_ABDUL  NASSIB  MACABATO(573575)">SND_ABDUL  NASSIB  MACABATO(573575)</option><option value="SND_JOVERT   BUTAY(570503)">SND_JOVERT   BUTAY(570503)</option><option value="MOHAMMAD JASSIR BARA MACABATO(576979)">MOHAMMAD JASSIR BARA MACABATO(576979)</option><option value="SND_OMAIMA   ALONTO(487139)">SND_OMAIMA   ALONTO(487139)</option></select>
+        <input id="txDate" type="date">
+        <input id="txPouch" type="number" placeholder="Pouches (qty)" min="0">
+        <input id="txBulky" type="number" placeholder="Bulky (qty)" min="0">
+        <input id="txAdvance" type="number" placeholder="Cash Advance (₱)" min="0">
+        <input id="txNote" placeholder="Note (optional)" style="min-width:180px;">
+        <button class="btn-add" onclick="addTransaction()">Add Transaction</button>
+        <button onclick="exportAllTransactionsCSV()" style="background:#2563eb;color:#fff;padding:8px 10px;border-radius:6px;">Download Excel</button>
+      </div>
+
+      <h4 style="margin-top:12px;">Transactions for: <span id="currentHistRider" style="font-weight:700">SND_JUHARY  C.  AMER(560115)</span></h4>
+      <table id="historyTable">
+        <thead><tr><th>Date</th><th class="right">Pouch</th><th class="right">Bulky</th><th class="right">Total (₱)</th><th class="right">Advance (₱)</th><th class="right">Net (₱)</th><th>Note</th><th>Actions</th></tr></thead>
+        <tbody><tr>
+      <td>2026-01-08</td>
+      <td class="right">100</td>
+      <td class="right">15</td>
+      <td class="right">1225</td>
+      <td class="right">0</td>
+      <td class="right">1225</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(164)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-07</td>
+      <td class="right">41</td>
+      <td class="right">13</td>
+      <td class="right">605</td>
+      <td class="right">0</td>
+      <td class="right">605</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(139)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-06</td>
+      <td class="right">66</td>
+      <td class="right">15</td>
+      <td class="right">885</td>
+      <td class="right">0</td>
+      <td class="right">885</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(4)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-05</td>
+      <td class="right">54</td>
+      <td class="right">17</td>
+      <td class="right">795</td>
+      <td class="right">0</td>
+      <td class="right">795</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(33)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-04</td>
+      <td class="right">81</td>
+      <td class="right">12</td>
+      <td class="right">990</td>
+      <td class="right">0</td>
+      <td class="right">990</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(48)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-02</td>
+      <td class="right">94</td>
+      <td class="right">12</td>
+      <td class="right">1120</td>
+      <td class="right">0</td>
+      <td class="right">1120</td>
+      <td>Imported from CSV on 2026-01-08 </td>
+      <td><button class="btn-edit" onclick="openEdit(69)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-02</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">2000</td>
+      <td class="right">-2000</td>
+      <td>Remaining 2525 unclaim from Dec 2025 <span style="color:#10b981; font-size:0.8em;">(Manual)</span></td>
+      <td><button class="btn-edit" onclick="openEdit(95)">Edit</button></td>
+    </tr><tr>
+      <td>2026-01-02</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">76</td>
+      <td class="right">-76</td>
+      <td>lost item <span style="color:#10b981; font-size:0.8em;">(Manual)</span></td>
+      <td><button class="btn-edit" onclick="openEdit(109)">Edit</button></td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <!-- DCO -->
+    <div id="tab-dco" class="tab-content" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>👷‍♂️ DCO Daily Duty</h3>
+        <div><button class="back-btn" onclick="showTab(&#39;dashboard&#39;)">🔙 Back to Dashboard</button></div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+        <input id="newDcoName" placeholder="Enter new DCO name">
+        <button class="btn-add" onclick="addDco()">Add DCO</button>
+      </div>
+
+      <table id="dcoListTable">
+        <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+        <tbody><tr><td>JUNREY (PRECIOUS)  ASENJO</td><td><button class="btn-edit" onclick="editDcoName(&#39;JUNREY (PRECIOUS)  ASENJO&#39;)">Edit Name</button></td></tr><tr><td>LEA GRACE   ABONG  ANTON</td><td><button class="btn-edit" onclick="editDcoName(&#39;LEA GRACE   ABONG  ANTON&#39;)">Edit Name</button></td></tr><tr><td>KERBY   ABONG  EVEDIENTES</td><td><button class="btn-edit" onclick="editDcoName(&#39;KERBY   ABONG  EVEDIENTES&#39;)">Edit Name</button></td></tr></tbody>
+      </table>
+
+      <h4 style="margin-top:12px;">Add Attendance / Advance (Current Month)</h4>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+        <select id="dcoSelect" style="min-width:180px;"><option value="JUNREY (PRECIOUS)  ASENJO">JUNREY (PRECIOUS)  ASENJO</option><option value="LEA GRACE   ABONG  ANTON">LEA GRACE   ABONG  ANTON</option><option value="KERBY   ABONG  EVEDIENTES">KERBY   ABONG  EVEDIENTES</option></select>
+        <input id="dcoDate" type="date">
+        <select id="dcoStatus"><option value="Present">Present</option><option value="Absent">Absent</option></select>
+        <input id="dcoAdvance" type="number" placeholder="Cash Advance (₱) optional" min="0">
+        <button class="btn-add" onclick="addDcoAttendance()">Add Attendance</button>
+        <button onclick="exportDcoCSV()" style="background:#2563eb;color:#fff;padding:8px 10px;border-radius:6px;">Download DCO Excel</button>
+      </div>
+
+      <h4 style="margin-top:12px;">Attendance Records</h4>
+      <table id="dcoRecordsTable"><thead><tr><th>Date</th><th>DCO</th><th class="right">Status</th><th class="right">Amount (₱)</th><th class="right">Advance (₱)</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <!-- Weekly Summary -->
+    <div id="tab-weekly" class="tab-content" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📅 Weekly Summary (Current Month)</h3>
+        <div><button class="back-btn" onclick="showTab(&#39;dashboard&#39;)">🔙 Back to Dashboard</button></div>
+      </div>
+
+      <h4 style="margin-top:12px;">Riders - Weekly Totals</h4>
+      <table id="weeklyRiderTable"><thead><tr><th>Week</th><th>Start</th><th>End</th><th class="right">Total Expense (₱)</th><th class="right">Cash Advance (₱)</th><th class="right">Net (₱)</th></tr></thead><tbody><tr>
+      <td>Week 1</td>
+      <td>2025-12-28</td>
+      <td>2026-01-03</td>
+      <td class="right">16775</td>
+      <td class="right">20554</td>
+      <td class="right">-3779</td>
+    </tr><tr>
+      <td>Week 2</td>
+      <td>2026-01-04</td>
+      <td>2026-01-10</td>
+      <td class="right">43145</td>
+      <td class="right">8216</td>
+      <td class="right">34929</td>
+    </tr><tr>
+      <td>Week 3</td>
+      <td>2026-01-11</td>
+      <td>2026-01-17</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 4</td>
+      <td>2026-01-18</td>
+      <td>2026-01-24</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 5</td>
+      <td>2026-01-25</td>
+      <td>2026-01-31</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr></tbody></table>
+
+      <h4 style="margin-top:12px;">DCO - Weekly Totals</h4>
+      <table id="weeklyDcoTable"><thead><tr><th>Week</th><th>Start</th><th>End</th><th class="right">Present Days</th><th class="right">Total Pay (₱)</th><th class="right">Cash Advance (₱)</th><th class="right">Net (₱)</th></tr></thead><tbody><tr>
+      <td>Week 1</td>
+      <td>2025-12-28</td>
+      <td>2026-01-03</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 2</td>
+      <td>2026-01-04</td>
+      <td>2026-01-10</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 3</td>
+      <td>2026-01-11</td>
+      <td>2026-01-17</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 4</td>
+      <td>2026-01-18</td>
+      <td>2026-01-24</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr><tr>
+      <td>Week 5</td>
+      <td>2026-01-25</td>
+      <td>2026-01-31</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+      <td class="right">0</td>
+    </tr></tbody></table>
+
+      <div style="margin-top:12px;"><button class="btn-primary" onclick="exportWeeklyCSV()">Export Weekly Summary (Excel)</button></div>
+    </div>
+
+    <!-- Import Deliveries -->
+    <div id="tab-import" class="tab-content" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📤 Import Deliveries (Chargeable Weight)</h3>
+        <div><button class="back-btn" onclick="showTab(&#39;dashboard&#39;)">🔙 Back to Dashboard</button></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0;">📋 How to Import</h4>
+        <p class="muted">Upload a CSV file with the following columns (in any order):</p>
+        <ul class="muted" style="margin: 8px 0;">
+          <li><strong>Chargeable Weight</strong> - Weight in kilograms (e.g., 2.5, 4.0)</li>
+          <li><strong>Final Operation Person</strong> - <strong>THIS IS THE RIDER NAME</strong></li>
+          <li><strong>Delivery Date</strong> - Delivery date (can be: YYYY-MM-DD, M/D/YYYY, or D/M/YYYY format)</li>
+        </ul>
+        <p class="muted"><strong>Supported Column Names:</strong> The system will automatically detect columns even if they have different names like "Date", "Delivery Date", "Transaction Date", etc.</p>
+        <p class="muted"><strong>Rate Calculation:</strong> &lt;3kg = ₱10 per item (Pouch), ≥3kg = ₱15 per item (Bulky)</p>
+        <p class="muted"><strong>Smart Import Rules:</strong></p>
+        <ul class="muted" style="margin: 8px 0;">
+          <li>✅ <strong>Previous imports</strong> will be automatically overridden</li>
+          <li>✅ <strong>Manual inputs</strong> will NOT be overridden</li>
+          <li>✅ <strong>Cash advances</strong> from manual inputs will be preserved</li>
+          <li>✅ <strong>Notes</strong> from manual inputs will be preserved</li>
+        </ul>
+        <p class="muted" style="color: #ef4444; font-weight: bold;">Note: If rider doesn't exist, system will automatically add them.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; margin: 16px 0;">
+        <input type="file" id="csvFileInput" accept=".csv" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; background: white; border: 2px dashed #d1d5db; cursor: pointer;">
+        <button class="btn-add" onclick="processCSV()" style="padding: 8px 16px;">Process CSV File</button>
+        <button onclick="downloadTemplate()" style="background: #6b7280; color: white; padding: 8px 12px; border-radius: 6px;">Download Template</button>
+      </div>
+
+      <div id="previewSection" style="display: none;">
+        <h4>📊 Preview (First 10 rows)</h4>
+        <div id="csvPreview" class="preview-table"><table style="width:100%; border-collapse:collapse; border:1px solid #e6e9ef; font-size: 0.9rem;"><thead><tr style="background:#f8fafc;"><th>Rider</th><th>Date</th><th class="right">Pouch</th><th class="right">Bulky</th><th class="right">Items</th><th class="right">Total (₱)</th><th>Action</th></tr></thead><tbody><tr>
+      <td>SND_JOHN  CLYDE  TUBAT(573289)</td>
+      <td>2026-01-08</td>
+      <td class="right">59</td>
+      <td class="right">2</td>
+      <td class="right">61</td>
+      <td class="right">₱620</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_ABDALANIE  B.  KARIM(560108)</td>
+      <td>2026-01-08</td>
+      <td class="right">34</td>
+      <td class="right">6</td>
+      <td class="right">40</td>
+      <td class="right">₱430</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_ABDUL  NASSIB  MACABATO(573575)</td>
+      <td>2026-01-08</td>
+      <td class="right">94</td>
+      <td class="right">13</td>
+      <td class="right">107</td>
+      <td class="right">₱1135</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_ABU NASSIF  S.  MACABATO(560110)</td>
+      <td>2026-01-08</td>
+      <td class="right">22</td>
+      <td class="right">1</td>
+      <td class="right">23</td>
+      <td class="right">₱235</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_ALHASSANIE NADER MACABATO(574394)</td>
+      <td>2026-01-08</td>
+      <td class="right">44</td>
+      <td class="right">5</td>
+      <td class="right">49</td>
+      <td class="right">₱515</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_NOR HAM  DIMA  ALIBASIR(560113)</td>
+      <td>2026-01-08</td>
+      <td class="right">62</td>
+      <td class="right">6</td>
+      <td class="right">68</td>
+      <td class="right">₱710</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_JERRY P. SEBLERO(571111)</td>
+      <td>2026-01-08</td>
+      <td class="right">45</td>
+      <td class="right">3</td>
+      <td class="right">48</td>
+      <td class="right">₱495</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_ALINADER  D.  AMEN(566534)</td>
+      <td>2026-01-08</td>
+      <td class="right">41</td>
+      <td class="right">4</td>
+      <td class="right">45</td>
+      <td class="right">₱470</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_NORHAN S. ANTO(573164)</td>
+      <td>2026-01-08</td>
+      <td class="right">43</td>
+      <td class="right">1</td>
+      <td class="right">44</td>
+      <td class="right">₱445</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr><tr>
+      <td>SND_NAEEM D. SARIPADA(562733)</td>
+      <td>2026-01-08</td>
+      <td class="right">48</td>
+      <td class="right">4</td>
+      <td class="right">52</td>
+      <td class="right">₱540</td>
+      <td><span style="color:#f59e0b;">Update Import</span></td>
+    </tr></tbody></table><p class="muted" style="margin-top: 8px;">... and 131 more rider-date combinations</p></div>
+        <div style="margin: 12px 0;">
+          <p><strong>Summary:</strong></p>
+          <div id="importSummary" style="background: #f0f9ff; padding: 12px; border-radius: 6px;">
+    <p><strong>File:</strong> SS123.csv</p>
+    <p><strong>Date Range:</strong> 2026-01-01 to 2026-01-08</p>
+    <p><strong>Total CSV Rows:</strong> 5306 rows</p>
+    <p><strong>Grouped by Rider/Date:</strong> 141 unique combinations</p>
+    <p><strong>Smart Import Actions:</strong></p>
+    <ul style="margin: 8px 0;">
+      <li>✅ <strong>0</strong> new entries will be added</li>
+      <li>🔄 <strong>10</strong> previous imports will be updated</li>
+      <li>⏭️ <strong>0</strong> manual entries will be skipped (not overridden)</li>
+      <li>⏭️ <strong>0</strong> other entries will be skipped</li>
+    </ul>
+    <p><strong>Total Items to Import:</strong> 537 items (492 Pouch + 45 Bulky)</p>
+    <p><strong>Total Amount:</strong> ₱5595</p>
+  </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-add" onclick="confirmImport()" style="padding: 10px 20px;">✅ Confirm Import</button>
+          <button onclick="cancelImport()" style="background: #e6e6e6; padding: 10px 20px; border-radius: 6px;">❌ Cancel</button>
+        </div>
+      </div>
+
+      <div id="importResult" style="margin-top: 16px;">
+      <div style="background: #d1fae5; padding: 16px; border-radius: 6px; margin: 12px 0;">
+        <h4 style="margin:0 0 8px 0; color: #065f46;">✅ Import Completed Successfully!</h4>
+        <p><strong>Date Range:</strong> 2026-01-01 to 2026-01-08</p>
+        <p><strong>Results:</strong></p>
+        <ul style="margin: 8px 0;">
+          <li>📊 <strong>5306</strong> CSV rows processed</li>
+          <li>📦 <strong>141</strong> rider-date combinations</li>
+          <li>✅ <strong>0</strong> new transactions added</li>
+          <li>🔄 <strong>141</strong> previous imports updated</li>
+          <li>⏭️ <strong>0</strong> manual entries preserved</li>
+          <li>💰 <strong>5306</strong> total items (4780 Pouch + 526 Bulky)</li>
+          <li>💰 <strong>₱55690</strong> total amount</li>
+        </ul>
+        <p><strong>File:</strong> SS123.csv</p>
+        <p><em>Note: Manual entries were not overridden to preserve cash advances and notes.</em></p>
+    <p class="muted" style="margin-top: 8px;">Data has been added to the current month (2026-01)</p></div></div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e6e9ef;">
+        <h4>Recent Imports</h4>
+        <table id="importHistoryTable">
+          <thead><tr><th>Date Imported</th><th>Filename</th><th>Rows Processed</th><th>Pouches</th><th>Bulky</th><th>Total (₱)</th><th>Details</th></tr></thead>
+          <tbody>
+      <tr>
+        <td>2026-01-08</td>
+        <td>SS123.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-08</small></td>
+        <td class="right">5306</td>
+        <td class="right">4780</td>
+        <td class="right">526</td>
+        <td class="right">₱55690</td>
+        <td><br><small style="color:#6b7280">Added: 0, Updated: 141, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-08</td>
+        <td>SS123.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-08</small></td>
+        <td class="right">5306</td>
+        <td class="right">4998</td>
+        <td class="right">308</td>
+        <td class="right">₱54600</td>
+        <td><br><small style="color:#6b7280">Added: 3, Updated: 138, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-08</td>
+        <td>SS123.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-08</small></td>
+        <td class="right">4017</td>
+        <td class="right">3772</td>
+        <td class="right">245</td>
+        <td class="right">₱41395</td>
+        <td><br><small style="color:#6b7280">Added: 21, Updated: 113, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-07</td>
+        <td>jan 8.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-07</small></td>
+        <td class="right">3608</td>
+        <td class="right">3403</td>
+        <td class="right">205</td>
+        <td class="right">₱37105</td>
+        <td><br><small style="color:#6b7280">Added: 18, Updated: 95, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-07</td>
+        <td>Jan07.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-06</small></td>
+        <td class="right">3560</td>
+        <td class="right">3373</td>
+        <td class="right">187</td>
+        <td class="right">₱36535</td>
+        <td><br><small style="color:#6b7280">Added: 0, Updated: 99, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-07</td>
+        <td>Jan07.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-06</small></td>
+        <td class="right">3560</td>
+        <td class="right">3373</td>
+        <td class="right">187</td>
+        <td class="right">₱36535</td>
+        <td><br><small style="color:#6b7280">Added: 0, Updated: 99, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-06</td>
+        <td>Jan07.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-06</small></td>
+        <td class="right">3560</td>
+        <td class="right">3373</td>
+        <td class="right">187</td>
+        <td class="right">₱36535</td>
+        <td><br><small style="color:#6b7280">Added: 5, Updated: 94, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-06</td>
+        <td>norham.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-06</small></td>
+        <td class="right">3230</td>
+        <td class="right">3055</td>
+        <td class="right">175</td>
+        <td class="right">₱33175</td>
+        <td><span style="color:#f59e0b; font-size:0.9em;"> (+24 riders)</span><br><small style="color:#6b7280">Added: 94, Updated: 0, Skipped: 0</small></td>
+      </tr>
+    
+      <tr>
+        <td>2026-01-06</td>
+        <td>Jan 6.csv<br><small style="color:#6b7280">2026-01-01 to 2026-01-06</small></td>
+        <td class="right">3222</td>
+        <td class="right">3047</td>
+        <td class="right">175</td>
+        <td class="right">₱33095</td>
+        <td><span style="color:#f59e0b; font-size:0.9em;"> (+24 riders)</span><br><small style="color:#6b7280">Added: 94, Updated: 0, Skipped: 0</small></td>
+      </tr>
+    </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="tab-settings" class="tab-content" style="display: none;">
+      <h3>⚙️ Settings (Superadmin only)</h3>
+      <p class="muted">Only superadmin can manage destructive actions (delete records) from UI.</p>
+      <div style="margin-top:8px;">
+        <button onclick="downloadSystemBackup()" class="btn-add">Download Full Backup (JSON)</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div id="editModal" class="modal" style="display: none;">
+  <div class="card">
+    <h3>Edit Transaction</h3>
+    <input id="editDate" type="date">
+    <input id="editPouch" type="number" placeholder="Pouches (qty)" min="0">
+    <input id="editBulky" type="number" placeholder="Bulky (qty)" min="0">
+    <input id="editAdvance" type="number" placeholder="Cash Advance (₱)" min="0">
+    <input id="editNote" placeholder="Note (optional)">
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+      <button onclick="closeEdit()" style="background:#e6e6e6;">Cancel</button>
+      <button class="btn-primary" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- CONFIG & STORAGE ---------- */
+const POUCH_RATE = 10;
+const BULKY_RATE = 15;
+const DCO_RATE = 460;
+const STORAGE_KEY = 'riderDcoSystem_v8';
+
+const users = [
+  { username: 'admin', password: '792174', role: 'admin' },
+  { username: 'omaima', password: 'super123', role: 'superadmin' },
+];
+
+let currentUser = null;
+let currentRole = null;
+let editTxIndex = null;
+let pendingImportData = null;
+let riderSearchTimeout = null;
+
+/* load or initialize data */
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+if(!data){
+  data = {
+    riders: [
+      {name:'ABDALANIE B. KARIM'}, {name:'HAMDI A. TAGO'}, {name:'ABU NASSIF S. MACABATO'},
+      {name:'NOR HAM DIMA ALIBASIR'}, {name:'JUHARY C. AMER'}, {name:'ROZ ARIS A. ANTON'},
+      {name:'FRANKLIN M. DELOSO JR'}, {name:'MOHAMAD SAIF MALANGCAT'}, {name:'ASHRAPH MAULANA CALIB'},
+      {name:'ROMEO TECSON'}, {name:'JENIEL SERONDO'}, {name:'ABDUL NAIM D. SARIPADA'},
+      {name:'ALFREDO DACUP'}, {name:'ALINADER D. AMEN'}, {name:'MERHAM BASALA'},
+      {name:'DEOGRACIAS JR T. JUGAN'}, {name:'MOJEB M.GUINAL'}, {name:'FEQRIE A. AMEROL'},
+      {name:'PAISAL G. HADJIUNOS'}, {name:'ARJON M. ANTIGA'}
+    ],
+    dcoEmployees: [
+      {name:'JUNREY (PRECIOUS)  ASENJO'},
+      {name:'LEA GRACE   ABONG  ANTON'},
+      {name:'KERBY   ABONG  EVEDIENTES'}
+    ],
+    records: {},
+    importHistory: []
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+/* Determine current month key */
+function monthKey(dateObj = new Date()){ 
+  return dateObj.toISOString().slice(0,7); // YYYY-MM
+}
+let currentMonth = monthKey();
+if(!data.records[currentMonth]){
+  data.records[currentMonth] = { transactions: [], dcoAttendance: [] };
+  saveData();
+}
+
+/* ---------- AUTH ---------- */
+function login(){
+  const uname = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value.trim();
+  const user = users.find(u => u.username === uname && u.password === pass);
+  if(!user){ alert('Invalid credentials'); return; }
+  currentUser = user.username;
+  currentRole = user.role;
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('userRoleDisplay').innerText = `Logged in as: ${currentUser} (${currentRole})`;
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  setupTabs();
+  showTab('dashboard');
+  refreshAll();
+}
+
+/* Logout */
+function logout(){
+  if(!confirm('Logout?')) return;
+  currentUser = null;
+  currentRole = null;
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('userRoleDisplay').innerText = '';
+  document.getElementById('logoutBtn').style.display = 'none';
+}
+
+/* ---------- TABS ---------- */
+function setupTabs(){
+  let html = `
+    <button onclick="showTab('dashboard')">🏠 Dashboard</button>
+    <button onclick="showTab('riders')">👥 Riders</button>
+    <button onclick="showTab('dco')">👷‍♂️ DCO Daily Duty</button>
+    <button onclick="showTab('weekly')">📅 Weekly Summary</button>
+    <button onclick="showTab('import')">📤 Import Deliveries</button>
+    `;
+  if(currentRole === 'superadmin'){
+    html += `<button onclick="showTab('settings')">⚙️ Settings</button>`;
+  }
+  document.getElementById('tabMenu').innerHTML = html;
+}
+
+function showTab(tab){
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  const el = document.getElementById('tab-' + tab);
+  if(el) el.style.display = 'block';
+}
+
+/* ---------- UTIL ---------- */
+function saveData(){ 
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); 
+}
+
+function refreshAll(){
+  currentMonth = monthKey();
+  if(!data.records[currentMonth]){ 
+    data.records[currentMonth] = { transactions: [], dcoAttendance: [] }; 
+    saveData(); 
+  }
+  refreshDashboard(); 
+  refreshRiderList(); 
+  refreshHistorySelect(); 
+  refreshHistoryTable(); 
+  refreshDcoList(); 
+  refreshDcoSelect(); 
+  refreshDcoRecordsTable(); 
+  refreshWeeklySummary();
+  refreshImportHistory();
+}
+
+/* ---------- RIDER COUNT ---------- */
+function updateRiderCount() {
+  const count = data.riders.length;
+  const riderCountElement = document.getElementById('riderCount');
+  if (riderCountElement) {
+    riderCountElement.textContent = count;
+  }
+}
+
+/* ---------- RIDER SEARCH ---------- */
+function setupRiderSearch() {
+  const searchInput = document.getElementById('riderSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      clearTimeout(riderSearchTimeout);
+      riderSearchTimeout = setTimeout(function() {
+        filterRiders(searchInput.value.trim());
+      }, 300);
+    });
+    
+    // Add clear button functionality
+    searchInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        filterRiders('');
+      }
+    });
+  }
+}
+
+function filterRiders(searchTerm) {
+  const tbody = document.querySelector('#riderListTable tbody');
+  if (!tbody) return;
+  
+  const allRows = data.riders.map((r, index) => {
+    let actions = `
+      <button class="btn-edit" onclick="editRiderName('${r.name}')">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider('${r.name}')" style="background:#6b7280;color:#fff;">History</button>
+    `; 
+    if(currentRole === 'superadmin') actions += ` 
+      <button class="btn-delete" onclick="deleteRider('${r.name}')">Delete</button>
+    `;
+    
+    return { 
+      name: r.name, 
+      number: index + 1,
+      html: `<tr><td>${index + 1}</td><td>${r.name}</td><td>${actions}</td></tr>` 
+    };
+  });
+  
+  if (!searchTerm) {
+    // Show all riders with proper numbering
+    tbody.innerHTML = '';
+    allRows.forEach(row => {
+      tbody.innerHTML += row.html;
+    });
+    updateRiderCount(); // Update count to show total
+  } else {
+    // Filter riders based on search term
+    const searchLower = searchTerm.toLowerCase();
+    const filteredRows = allRows.filter(row => 
+      row.name.toLowerCase().includes(searchLower)
+    );
+    
+    tbody.innerHTML = '';
+    // Re-number filtered results
+    filteredRows.forEach((row, index) => {
+      tbody.innerHTML += `<tr><td>${index + 1}</td><td>${row.name}</td><td>${row.html.split('</td><td>').slice(2).join('</td><td>').replace('</td></tr>', '')}`;
+    });
+    
+    // Update count to show filtered count
+    const riderCountElement = document.getElementById('riderCount');
+    if (riderCountElement) {
+      riderCountElement.textContent = `${filteredRows.length}/${data.riders.length}`;
+    }
+  }
+}
+
+/* ---------- RIDER CRUD ---------- */
+function addRider(){
+  if(currentRole !== 'admin' && currentRole !== 'superadmin'){ 
+    alert('Only admin or superadmin can add riders.'); 
+    return; 
+  }
+  const name = document.getElementById('newRiderName').value.trim();
+  if(!name){ alert('Enter rider name'); return; }
+  if(data.riders.some(r => r.name.toLowerCase() === name.toLowerCase())){ 
+    alert('Rider already exists'); 
+    return; 
+  }
+  data.riders.push({name}); 
+  saveData(); 
+  document.getElementById('newRiderName').value = ''; 
+  refreshAll(); 
+  alert(`Rider "${name}" added.`);
+}
+
+function editRiderName(oldName){ 
+  if(currentRole !== 'admin' && currentRole !== 'superadmin'){ 
+    alert('Only admin or superadmin can edit rider names.'); 
+    return; 
+  }
+  const newName = prompt('Enter new name for rider:', oldName); 
+  if(!newName || !newName.trim()) return; 
+  const r = data.riders.find(x => x.name === oldName); 
+  if(r) r.name = newName.trim();
+  
+  // Update rider name in all transactions
+  for(const month in data.records){
+    data.records[month].transactions.forEach(t => { 
+      if(t.rider === oldName) t.rider = newName.trim(); 
+    });
+  }
+  saveData(); 
+  refreshAll(); 
+  alert('Name updated.'); 
+}
+
+function deleteRider(name){ 
+  if(currentRole !== 'superadmin'){ 
+    alert('Only superadmin can delete riders.'); 
+    return; 
+  } 
+  if(!confirm(`Delete rider "${name}" and ALL related transactions across months?`)) return;
+  data.riders = data.riders.filter(r => r.name !== name);
+  
+  // Delete all transactions for this rider
+  for(const month in data.records){
+    data.records[month].transactions = data.records[month].transactions.filter(t => t.rider !== name);
+  }
+  saveData(); 
+  refreshAll(); 
+  alert('Rider deleted.'); 
+}
+
+/* ---------- DASHBOARD ---------- */
+function refreshDashboard(){
+  const tbody = document.querySelector('#dashboardTable tbody'); 
+  tbody.innerHTML = '';
+  const dcoTbody = document.querySelector('#dcoSummaryTable tbody'); 
+  dcoTbody.innerHTML = '';
+  
+  let ovPouch=0, ovBulky=0, ovTotal=0, ovAdvance=0, ovNet=0;
+  const txs = data.records[currentMonth].transactions;
+  
+  data.riders.forEach(r => {
+    const riderTxs = txs.filter(x => x.rider === r.name);
+    const pouch = riderTxs.reduce((a,b) => a + Number(b.pouch || 0), 0);
+    const bulky = riderTxs.reduce((a,b) => a + Number(b.bulky || 0), 0);
+    const total = pouch * POUCH_RATE + bulky * BULKY_RATE;
+    const advance = riderTxs.reduce((a,b) => a + Number(b.advance || 0), 0);
+    const net = total - advance;
+    
+    ovPouch += pouch; 
+    ovBulky += bulky; 
+    ovTotal += total; 
+    ovAdvance += advance; 
+    ovNet += net;
+    
+    tbody.innerHTML += `<tr>
+      <td>${r.name}</td>
+      <td class="right">${pouch}</td>
+      <td class="right">${bulky}</td>
+      <td class="right">${total}</td>
+      <td class="right">${advance}</td>
+      <td class="right">${net}</td>
+    </tr>`;
+  });
+  
+  document.getElementById('ovPouch').innerText = ovPouch; 
+  document.getElementById('ovBulky').innerText = ovBulky; 
+  document.getElementById('ovTotal').innerText = ovTotal; 
+  document.getElementById('ovAdvance').innerText = ovAdvance; 
+  document.getElementById('ovNet').innerText = ovNet;
+
+  // DCO summary
+  const dcoRecords = data.records[currentMonth].dcoAttendance;
+  let dovDays=0, dovPay=0, dovAdvance=0, dovNet=0;
+  
+  data.dcoEmployees.forEach(d => {
+    const recs = dcoRecords.filter(x => x.name === d.name && x.status === 'Present');
+    const present = recs.length;
+    const pay = present * DCO_RATE;
+    const advance = dcoRecords.filter(x => x.name === d.name).reduce((a,b) => a + Number(b.advance || 0), 0);
+    const net = pay - advance;
+    
+    dovDays += present; 
+    dovPay += pay; 
+    dovAdvance += advance; 
+    dovNet += net;
+    
+    dcoTbody.innerHTML += `<tr>
+      <td>${d.name}</td>
+      <td class="right">${present}</td>
+      <td class="right">${pay}</td>
+      <td class="right">${advance}</td>
+      <td class="right">${net}</td>
+    </tr>`;
+  });
+  
+  document.getElementById('dovDays').innerText = dovDays; 
+  document.getElementById('dovPay').innerText = dovPay; 
+  document.getElementById('dovAdvance').innerText = dovAdvance; 
+  document.getElementById('dovNet').innerText = dovNet;
+
+  document.getElementById('dashboardSummary').innerText = 
+    `Rates: Pouch = ₱${POUCH_RATE}, Bulky = ₱${BULKY_RATE}, DCO/day = ₱${DCO_RATE}. Current month: ${currentMonth}. Logged-in: ${currentUser || ''} (${currentRole || ''}).`;
+}
+
+/* ---------- RIDER LIST & HISTORY ---------- */
+function refreshRiderList(){ 
+  const tbody = document.querySelector('#riderListTable tbody'); 
+  tbody.innerHTML = ''; 
+  data.riders.forEach((r, index) => { 
+    let actions = `
+      <button class="btn-edit" onclick="editRiderName('${r.name}')">Edit Name</button>
+      <button class="btn-primary" onclick="selectHistoryRider('${r.name}')" style="background:#6b7280;color:#fff;">History</button>
+    `; 
+    if(currentRole === 'superadmin') actions += ` 
+      <button class="btn-delete" onclick="deleteRider('${r.name}')">Delete</button>
+    `; 
+    tbody.innerHTML += `<tr><td>${index + 1}</td><td>${r.name}</td><td>${actions}</td></tr>`; 
+  }); 
+  
+  updateRiderCount();
+}
+
+function refreshHistorySelect(){ 
+  const sel = document.getElementById('histRiderSelect'); 
+  sel.innerHTML = ''; 
+  data.riders.forEach(r => { 
+    const opt = document.createElement('option'); 
+    opt.value = r.name; 
+    opt.text = r.name; 
+    sel.appendChild(opt); 
+  }); 
+  
+  if(data.riders.length > 0) {
+    sel.value = data.riders[0].name; 
+    document.getElementById('currentHistRider').innerText = sel.value;
+  }
+  
+  if(!document.getElementById('txDate').value) {
+    document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
+  }
+}
+
+function selectHistoryRider(name){ 
+  document.getElementById('histRiderSelect').value = name; 
+  refreshHistoryTable(); 
+  showTab('riders'); 
+}
+
+/* Add transaction */
+function addTransaction(){ 
+  const rider = document.getElementById('histRiderSelect').value; 
+  if(!rider){ alert('Select a rider'); return; } 
+  
+  const date = document.getElementById('txDate').value || new Date().toISOString().slice(0,10);
+  const pouch = Number(document.getElementById('txPouch').value) || 0;
+  const bulky = Number(document.getElementById('txBulky').value) || 0;
+  const advance = Number(document.getElementById('txAdvance').value) || 0;
+  const note = document.getElementById('txNote').value || '';
+  
+  const total = pouch * POUCH_RATE + bulky * BULKY_RATE;
+  const net = total - advance;
+  
+  data.records[currentMonth].transactions.push({ 
+    rider, date, pouch, bulky, advance, total, net, note,
+    source: 'manual' // Mark as manual input
+  }); 
+  
+  saveData(); 
+  document.getElementById('txPouch').value = ''; 
+  document.getElementById('txBulky').value = ''; 
+  document.getElementById('txAdvance').value = ''; 
+  document.getElementById('txNote').value = ''; 
+  refreshAll(); 
+}
+
+/* Refresh history table for selected rider */
+function refreshHistoryTable(){ 
+  const sel = document.getElementById('histRiderSelect'); 
+  const rider = sel.value; 
+  document.getElementById('currentHistRider').innerText = rider || ''; 
+  const tbody = document.querySelector('#historyTable tbody'); 
+  tbody.innerHTML = ''; 
+  
+  if(!rider) return; 
+  
+  const txs = data.records[currentMonth].transactions
+    .filter(t => t.rider === rider)
+    .sort((a,b) => b.date.localeCompare(a.date));
+  
+  txs.forEach((t, idx) => { 
+    const globalIndex = data.records[currentMonth].transactions.indexOf(t);
+    let actions = `<button class="btn-edit" onclick="openEdit(${globalIndex})">Edit</button>`;
+    
+    if(currentRole === 'superadmin') {
+      actions += ` <button class="btn-delete" onclick="deleteTransaction(${globalIndex})">Delete</button>`;
+    }
+    
+    // Show source indicator
+    const sourceBadge = t.source === 'manual' ? '<span style="color:#10b981; font-size:0.8em;">(Manual)</span>' : '';
+    
+    tbody.innerHTML += `<tr>
+      <td>${t.date}</td>
+      <td class="right">${t.pouch}</td>
+      <td class="right">${t.bulky}</td>
+      <td class="right">${t.total}</td>
+      <td class="right">${t.advance}</td>
+      <td class="right">${t.net}</td>
+      <td>${t.note || ''} ${sourceBadge}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }); 
+}
+
+/* Edit transaction (admin & superadmin) */
+function openEdit(index){ 
+  if(currentRole !== 'admin' && currentRole !== 'superadmin'){ 
+    alert('Only admin or superadmin can edit transactions.'); 
+    return; 
+  } 
+  
+  editTxIndex = index; 
+  const tx = data.records[currentMonth].transactions[index]; 
+  if(!tx){ alert('Transaction not found'); return; } 
+  
+  document.getElementById('editDate').value = tx.date; 
+  document.getElementById('editPouch').value = tx.pouch; 
+  document.getElementById('editBulky').value = tx.bulky; 
+  document.getElementById('editAdvance').value = tx.advance; 
+  document.getElementById('editNote').value = tx.note || ''; 
+  document.getElementById('editModal').style.display = 'flex'; 
+}
+
+function closeEdit(){ 
+  document.getElementById('editModal').style.display = 'none'; 
+  editTxIndex = null; 
+}
+
+function saveEdit(){ 
+  if(editTxIndex === null) return; 
+  const tx = data.records[currentMonth].transactions[editTxIndex]; 
+  
+  tx.date = document.getElementById('editDate').value || tx.date; 
+  tx.pouch = Number(document.getElementById('editPouch').value) || 0; 
+  tx.bulky = Number(document.getElementById('editBulky').value) || 0; 
+  tx.advance = Number(document.getElementById('editAdvance').value) || 0; 
+  tx.note = document.getElementById('editNote').value || ''; 
+  tx.total = tx.pouch * POUCH_RATE + tx.bulky * BULKY_RATE; 
+  tx.net = tx.total - tx.advance; 
+  
+  // Mark as manual when edited
+  tx.source = 'manual';
+  
+  saveData(); 
+  closeEdit(); 
+  refreshAll(); 
+  alert('Transaction updated.'); 
+}
+
+/* Delete transaction (superadmin only) */
+function deleteTransaction(index){ 
+  if(currentRole !== 'superadmin'){ 
+    alert('Only superadmin can delete transactions.'); 
+    return; 
+  } 
+  
+  const tx = data.records[currentMonth].transactions[index]; 
+  if(!tx) return; 
+  
+  if(!confirm(`Delete this transaction for ${tx.rider} on ${tx.date}?`)) return; 
+  
+  data.records[currentMonth].transactions.splice(index, 1); 
+  saveData(); 
+  refreshAll(); 
+  alert('Transaction deleted.'); 
+}
+
+/* ---------- DCO FUNCTIONS ---------- */
+function addDco(){ 
+  if(currentRole !== 'admin' && currentRole !== 'superadmin'){ 
+    alert('Only admin or superadmin can add DCO.'); 
+    return; 
+  } 
+  
+  const name = document.getElementById('newDcoName').value.trim(); 
+  if(!name){ alert('Enter DCO name'); return; } 
+  
+  if(data.dcoEmployees.some(d => d.name.toLowerCase() === name.toLowerCase())){ 
+    alert('DCO already exists'); 
+    return; 
+  } 
+  
+  data.dcoEmployees.push({name}); 
+  saveData(); 
+  document.getElementById('newDcoName').value = ''; 
+  refreshAll(); 
+  alert(`DCO "${name}" added.`);
+}
+
+function editDcoName(oldName){ 
+  if(currentRole !== 'admin' && currentRole !== 'superadmin'){ 
+    alert('Only admin or superadmin can edit DCO names.'); 
+    return; 
+  } 
+  
+  const newName = prompt('Enter new name for DCO:', oldName); 
+  if(!newName || !newName.trim()) return; 
+  
+  const d = data.dcoEmployees.find(x => x.name === oldName); 
+  if(d) d.name = newName.trim(); 
+  
+  // Update DCO name in all attendance records
+  for(const month in data.records){
+    data.records[month].dcoAttendance.forEach(a => { 
+      if(a.name === oldName) a.name = newName.trim(); 
+    });
+  }
+  
+  saveData(); 
+  refreshAll(); 
+  alert('Name updated.'); 
+}
+
+function deleteDco(name){ 
+  if(currentRole !== 'superadmin'){ 
+    alert('Only superadmin can delete DCO.'); 
+    return; 
+  } 
+  
+  if(!confirm(`Delete DCO "${name}" and attendance across months?`)) return;
+  
+  data.dcoEmployees = data.dcoEmployees.filter(d => d.name !== name);
+  
+  // Delete all attendance records for this DCO
+  for(const month in data.records){
+    data.records[month].dcoAttendance = data.records[month].dcoAttendance.filter(a => a.name !== name);
+  }
+  
+  saveData(); 
+  refreshAll(); 
+  alert('DCO deleted.'); 
+}
+
+function refreshDcoList(){ 
+  const tbody = document.querySelector('#dcoListTable tbody'); 
+  tbody.innerHTML = ''; 
+  
+  data.dcoEmployees.forEach(d => { 
+    let actions = `<button class="btn-edit" onclick="editDcoName('${d.name}')">Edit Name</button>`;
+    
+    if(currentRole === 'superadmin') {
+      actions += ` <button class="btn-delete" onclick="deleteDco('${d.name}')">Delete</button>`;
+    }
+    
+    tbody.innerHTML += `<tr><td>${d.name}</td><td>${actions}</td></tr>`; 
+  }); 
+}
+
+function refreshDcoSelect(){ 
+  const sel = document.getElementById('dcoSelect'); 
+  sel.innerHTML = ''; 
+  
+  data.dcoEmployees.forEach(d => { 
+    const opt = document.createElement('option'); 
+    opt.value = d.name; 
+    opt.text = d.name; 
+    sel.appendChild(opt); 
+  }); 
+  
+  if(data.dcoEmployees.length > 0) {
+    sel.value = data.dcoEmployees[0].name; 
+  }
+  
+  if(!document.getElementById('dcoDate').value) {
+    document.getElementById('dcoDate').value = new Date().toISOString().slice(0,10);
+  }
+}
+
+function addDcoAttendance(){ 
+  const name = document.getElementById('dcoSelect').value; 
+  if(!name){ alert('Select DCO'); return; } 
+  
+  const date = document.getElementById('dcoDate').value || new Date().toISOString().slice(0,10);
+  const status = document.getElementById('dcoStatus').value;
+  const advance = Number(document.getElementById('dcoAdvance').value) || 0;
+  const amount = status === 'Present' ? DCO_RATE : 0;
+  
+  data.records[currentMonth].dcoAttendance.push({ 
+    name, date, status, amount, advance 
+  }); 
+  
+  saveData(); 
+  document.getElementById('dcoAdvance').value = ''; 
+  refreshAll(); 
+}
+
+function refreshDcoRecordsTable(){ 
+  const tbody = document.querySelector('#dcoRecordsTable tbody'); 
+  tbody.innerHTML = ''; 
+  
+  const recs = data.records[currentMonth].dcoAttendance.sort((a,b) => b.date.localeCompare(a.date));
+  
+  recs.forEach((r, idx) => { 
+    let actions = ''; 
+    if(currentRole === 'superadmin') {
+      actions = `<button class="btn-delete" onclick="deleteDcoRecord(${idx})">Delete</button>`;
+    }
+    
+    tbody.innerHTML += `<tr>
+      <td>${r.date}</td>
+      <td>${r.name}</td>
+      <td class="right">${r.status}</td>
+      <td class="right">${r.amount}</td>
+      <td class="right">${r.advance || 0}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }); 
+}
+
+function deleteDcoRecord(index){ 
+  if(currentRole !== 'superadmin'){ 
+    alert('Only superadmin can delete records.'); 
+    return; 
+  } 
+  
+  const r = data.records[currentMonth].dcoAttendance[index]; 
+  if(!r) return; 
+  
+  if(!confirm(`Delete this attendance for ${r.name} on ${r.date}?`)) return; 
+  
+  data.records[currentMonth].dcoAttendance.splice(index, 1); 
+  saveData(); 
+  refreshAll(); 
+}
+
+/* ---------- WEEKLY SUMMARY ---------- */
+function startOfWeek(date){
+  const d = new Date(date);
+  const day = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - day);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function endOfWeek(date){ 
+  const s = startOfWeek(date); 
+  const e = new Date(s); 
+  e.setDate(s.getDate() + 6); 
+  return e; 
+}
+
+function formatDate(d){ 
+  const dt = new Date(d); 
+  return dt.toISOString().slice(0,10); 
+}
+
+function weeksInMonth(monthKey){
+  const [y,m] = monthKey.split('-').map(Number); 
+  const first = new Date(y, m-1, 1); 
+  const last = new Date(y, m, 0);
+  
+  let weeks = [];
+  let cur = new Date(first);
+  cur = startOfWeek(cur);
+  
+  while(cur <= last){ 
+    const s = new Date(cur); 
+    const e = endOfWeek(cur); 
+    weeks.push({ 
+      start: formatDate(s), 
+      end: formatDate(e), 
+      label: `${formatDate(s)} — ${formatDate(e)}` 
+    }); 
+    cur.setDate(cur.getDate() + 7); 
+  }
+  
+  return weeks;
+}
+
+function refreshWeeklySummary(){ 
+  const wr = document.querySelector('#weeklyRiderTable tbody'); 
+  const wd = document.querySelector('#weeklyDcoTable tbody'); 
+  wr.innerHTML = ''; 
+  wd.innerHTML = '';
+  
+  const weeks = weeksInMonth(currentMonth);
+  const txs = data.records[currentMonth].transactions;
+  const dcoRecs = data.records[currentMonth].dcoAttendance;
+  
+  weeks.forEach((w, idx) => {
+    const s = w.start; 
+    const e = w.end;
+    
+    const weekTx = txs.filter(t => t.date >= s && t.date <= e);
+    const totalExpense = weekTx.reduce((a,b) => a + Number(b.total || 0), 0);
+    const cashAdvance = weekTx.reduce((a,b) => a + Number(b.advance || 0), 0);
+    const net = totalExpense - cashAdvance;
+    
+    wr.innerHTML += `<tr>
+      <td>Week ${idx+1}</td>
+      <td>${s}</td>
+      <td>${e}</td>
+      <td class="right">${totalExpense}</td>
+      <td class="right">${cashAdvance}</td>
+      <td class="right">${net}</td>
+    </tr>`;
+  });
+  
+  weeks.forEach((w, idx) => {
+    const s = w.start; 
+    const e = w.end;
+    
+    const recs = dcoRecs.filter(r => r.date >= s && r.date <= e);
+    const presentDays = recs.filter(r => r.status === 'Present').length;
+    const totalPay = recs.filter(r => r.status === 'Present').reduce((a,b) => a + Number(b.amount || 0), 0);
+    const cashAdvance = recs.reduce((a,b) => a + Number(b.advance || 0), 0);
+    const net = totalPay - cashAdvance;
+    
+    wd.innerHTML += `<tr>
+      <td>Week ${idx+1}</td>
+      <td>${s}</td>
+      <td>${e}</td>
+      <td class="right">${presentDays}</td>
+      <td class="right">${totalPay}</td>
+      <td class="right">${cashAdvance}</td>
+      <td class="right">${net}</td>
+    </tr>`;
+  });
+}
+
+/* ---------- CSV IMPORT FEATURE (SMART OVERRIDE) ---------- */
+function downloadTemplate() {
+  const csv = 'Chargeable Weight,Final Operation Person,Delivery Date\n' +
+              '2.5,ABDALANIE B. KARIM,01/1/2026\n' +
+              '4.2,HAMDI A. TAGO,01/1/2026\n' +
+              '3.0,ABU NASSIF S. MACABATO,01/2/2026\n' +
+              '1.8,NEW RIDER NAME,01/2/2026\n' +
+              '3.5,ROMEO TECSON,01/3/2026\n\n' +
+              'NOTE: Delivery Date format can be M/D/YYYY, D/M/YYYY, or YYYY-MM-DD';
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'delivery_import_template_PH.csv';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// CSV parser
+function parseCSV(text) {
+  const rows = [];
+  let currentRow = [];
+  let currentField = '';
+  let insideQuotes = false;
+  
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+    
+    if (char === '"' && !insideQuotes) {
+      insideQuotes = true;
+    } else if (char === '"' && insideQuotes && nextChar === '"') {
+      currentField += '"';
+      i++;
+    } else if (char === '"' && insideQuotes) {
+      insideQuotes = false;
+    } else if (char === ',' && !insideQuotes) {
+      currentRow.push(currentField);
+      currentField = '';
+    } else if (char === '\n' && !insideQuotes) {
+      currentRow.push(currentField);
+      rows.push(currentRow);
+      currentRow = [];
+      currentField = '';
+    } else if (char === '\r' && nextChar === '\n' && !insideQuotes) {
+      currentRow.push(currentField);
+      rows.push(currentRow);
+      currentRow = [];
+      currentField = '';
+      i++;
+    } else {
+      currentField += char;
+    }
+  }
+  
+  if (currentField !== '' || currentRow.length > 0) {
+    currentRow.push(currentField);
+    rows.push(currentRow);
+  }
+  
+  return rows;
+}
+
+function cleanField(field) {
+  if (!field) return '';
+  return field.trim()
+    .replace(/^"(.*)"$/, '$1')
+    .replace(/^'(.*)'$/, '$1')
+    .trim();
+}
+
+function detectColumns(headers, sampleRow) {
+  let dateColumn = null;
+  let weightColumn = null;
+  let riderColumn = null;
+  
+  headers.forEach((header, index) => {
+    const headerLower = header.toLowerCase();
+    const sampleValue = sampleRow[index] || '';
+    
+    // Date detection
+    if (!dateColumn && (
+      headerLower.includes('date') ||
+      headerLower.includes('delivery') ||
+      /^\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{4}$/.test(sampleValue) ||
+      /^\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2}$/.test(sampleValue)
+    )) {
+      dateColumn = header;
+    }
+    
+    // Weight detection
+    if (!weightColumn && (
+      headerLower.includes('weight') ||
+      headerLower.includes('chargeable') ||
+      headerLower.includes('kg') ||
+      (!isNaN(parseFloat(sampleValue)) && parseFloat(sampleValue) > 0 && parseFloat(sampleValue) < 100)
+    )) {
+      weightColumn = header;
+    }
+    
+    // Rider detection
+    if (!riderColumn && (
+      headerLower.includes('person') ||
+      headerLower.includes('rider') ||
+      headerLower.includes('operation') ||
+      headerLower.includes('final') ||
+      headerLower.includes('name') ||
+      (sampleValue && sampleValue.trim().length > 0 && !/^\d+$/.test(sampleValue) && !/^\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{4}$/.test(sampleValue))
+    )) {
+      riderColumn = header;
+    }
+  });
+  
+  // Second pass
+  if (!dateColumn || !weightColumn || !riderColumn) {
+    headers.forEach((header, index) => {
+      const sampleValue = sampleRow[index] || '';
+      
+      if (!dateColumn && (
+        /^\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{4}$/.test(sampleValue) ||
+        /^\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2}$/.test(sampleValue) ||
+        sampleValue.match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i)
+      )) {
+        dateColumn = header;
+      }
+      
+      if (!weightColumn && !isNaN(parseFloat(sampleValue)) && parseFloat(sampleValue) > 0 && parseFloat(sampleValue) < 100) {
+        weightColumn = header;
+      }
+      
+      if (!riderColumn && sampleValue && /[a-zA-Z]/.test(sampleValue) && sampleValue.trim().length > 2) {
+        riderColumn = header;
+      }
+    });
+  }
+  
+  // Fallback
+  if (!dateColumn && headers.length >= 3) dateColumn = headers[2];
+  if (!weightColumn && headers.length >= 1) weightColumn = headers[0];
+  if (!riderColumn && headers.length >= 2) riderColumn = headers[1];
+  
+  return { dateColumn, weightColumn, riderColumn };
+}
+
+function processCSV() {
+  const fileInput = document.getElementById('csvFileInput');
+  const file = fileInput.files[0];
+  
+  if (!file) {
+    alert('Please select a CSV file first');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const csvText = e.target.result;
+      const rows = parseCSV(csvText);
+      
+      if (rows.length < 2) {
+        alert('CSV file is empty or has only headers');
+        return;
+      }
+      
+      const headers = rows[0].map(h => cleanField(h));
+      const sampleRow = rows[1] || [];
+      const { dateColumn, weightColumn, riderColumn } = detectColumns(headers, sampleRow);
+      
+      if (!dateColumn || !weightColumn || !riderColumn) {
+        alert('Cannot detect required columns in CSV file.');
+        return;
+      }
+      
+      const errors = [];
+      const newRiders = [];
+      const processedDates = new Set();
+      
+      // Group data by rider+date
+      const groupedData = new Map();
+      
+      for (let i = 1; i < rows.length; i++) {
+        const rowData = {};
+        headers.forEach((header, index) => {
+          rowData[header] = cleanField(rows[i][index] || '');
+        });
+        
+        let riderName = rowData[riderColumn] || '';
+        riderName = riderName.trim();
+        
+        let dateStr = rowData[dateColumn] || '';
+        dateStr = dateStr.trim();
+        
+        let weightStr = rowData[weightColumn] || '';
+        weightStr = weightStr.trim();
+        const weight = parseFloat(weightStr);
+        
+        // Validate
+        if (!riderName) {
+          errors.push(`Row ${i+1}: Rider Name is required`);
+          continue;
+        }
+        
+        if (!dateStr) {
+          errors.push(`Row ${i+1}: Date is required`);
+          continue;
+        }
+        
+        // Convert date
+        let formattedDate;
+        
+        if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          formattedDate = dateStr;
+        } else if (dateStr.match(/^\d{1,2}\/\d{1,2}\/\d{4}$/)) {
+          const parts = dateStr.split('/');
+          let month, day;
+          
+          if (parseInt(parts[0]) > 12) {
+            day = parts[0].padStart(2, '0');
+            month = parts[1].padStart(2, '0');
+          } else if (parseInt(parts[1]) > 12) {
+            month = parts[0].padStart(2, '0');
+            day = parts[1].padStart(2, '0');
+          } else {
+            month = parts[0].padStart(2, '0');
+            day = parts[1].padStart(2, '0');
+          }
+          
+          const year = parts[2];
+          const dateObj = new Date(year, month-1, day);
+          if (isNaN(dateObj.getTime())) {
+            errors.push(`Row ${i+1}: Invalid date "${dateStr}"`);
+            continue;
+          }
+          
+          formattedDate = `${year}-${month}-${day}`;
+        } else if (dateStr.match(/^\d{1,2}-\d{1,2}-\d{4}$/)) {
+          const parts = dateStr.split('-');
+          let month, day;
+          
+          if (parseInt(parts[0]) > 12) {
+            day = parts[0].padStart(2, '0');
+            month = parts[1].padStart(2, '0');
+          } else if (parseInt(parts[1]) > 12) {
+            month = parts[0].padStart(2, '0');
+            day = parts[1].padStart(2, '0');
+          } else {
+            month = parts[0].padStart(2, '0');
+            day = parts[1].padStart(2, '0');
+          }
+          
+          const year = parts[2];
+          const dateObj = new Date(year, month-1, day);
+          if (isNaN(dateObj.getTime())) {
+            errors.push(`Row ${i+1}: Invalid date "${dateStr}"`);
+            continue;
+          }
+          
+          formattedDate = `${year}-${month}-${day}`;
+        } else {
+          const dateObj = new Date(dateStr);
+          if (isNaN(dateObj.getTime())) {
+            errors.push(`Row ${i+1}: Invalid date format "${dateStr}"`);
+            continue;
+          }
+          
+          formattedDate = dateObj.toISOString().slice(0, 10);
+        }
+        
+        // Validate weight
+        if (isNaN(weight) || weight <= 0) {
+          errors.push(`Row ${i+1}: Invalid weight "${weightStr}"`);
+          continue;
+        }
+        
+        // Create unique key
+        const key = `${riderName}|${formattedDate}`;
+        
+        // Check if rider exists
+        if (!data.riders.some(r => r.name === riderName)) {
+          if (!newRiders.includes(riderName)) {
+            newRiders.push(riderName);
+          }
+        }
+        
+        // Initialize or update grouped data
+        if (!groupedData.has(key)) {
+          groupedData.set(key, {
+            rider: riderName,
+            date: formattedDate,
+            pouch: 0,
+            bulky: 0,
+            rows: 0
+          });
+        }
+        
+        const group = groupedData.get(key);
+        group.rows++;
+        
+        // Count items - FIXED: 3kg and above is Bulky (≥3kg)
+        if (weight < 3) {  // Changed from <= to <
+          group.pouch++;
+        } else {
+          group.bulky++;
+        }
+        
+        processedDates.add(formattedDate);
+      }
+      
+      if (errors.length > 0) {
+        alert('Errors found:\n\n' + errors.slice(0, 10).join('\n') + (errors.length > 10 ? `\n...and ${errors.length - 10} more errors` : ''));
+        return;
+      }
+      
+      if (groupedData.size === 0) {
+        alert('No valid data to import');
+        return;
+      }
+      
+      // Analyze existing transactions
+      const importData = Array.from(groupedData.values()).map(group => {
+        const total = (group.pouch * POUCH_RATE) + (group.bulky * BULKY_RATE);
+        
+        // Check existing transaction
+        const existingTransaction = data.records[currentMonth].transactions.find(
+          t => t.rider === group.rider && t.date === group.date
+        );
+        
+        let action = 'new';
+        if (existingTransaction) {
+          if (existingTransaction.source === 'manual') {
+            action = 'skip_manual'; // Skip manual entries
+          } else if (existingTransaction.note && existingTransaction.note.includes('Imported from CSV')) {
+            action = 'override_import'; // Override previous imports
+          } else {
+            action = 'skip_unknown'; // Skip unknown sources
+          }
+        }
+        
+        return {
+          rider: group.rider,
+          date: group.date,
+          pouch: group.pouch,
+          bulky: group.bulky,
+          total: total,
+          advance: 0,
+          net: total,
+          rows: group.rows,
+          action: action,
+          existingTransaction: existingTransaction
+        };
+      });
+      
+      // Get date range
+      const datesArray = Array.from(processedDates);
+      datesArray.sort();
+      const minDate = datesArray[0];
+      const maxDate = datesArray[datesArray.length - 1];
+      
+      const today = new Date().toISOString().slice(0, 10);
+      const existingImport = data.importHistory?.find(importItem => 
+        importItem.filename === file.name && 
+        importItem.dateRange && 
+        importItem.dateRange.min === minDate && 
+        importItem.dateRange.max === maxDate &&
+        importItem.date === today
+      );
+      
+      if (existingImport) {
+        if (!confirm(`⚠️ This file "${file.name}" with dates ${minDate} to ${maxDate} was already imported today (${today}).\n\nDo you want to import anyway?`)) {
+          return;
+        }
+      }
+      
+      pendingImportData = {
+        filename: file.name,
+        data: importData,
+        allRows: rows.length - 1,
+        groupedRows: importData.length,
+        newRiders: newRiders,
+        dates: {
+          min: minDate,
+          max: maxDate,
+          count: datesArray.length
+        }
+      };
+      
+      showImportPreview(importData, newRiders);
+      
+    } catch (error) {
+      alert('Error reading CSV file: ' + error.message);
+      console.error(error);
+    }
+  };
+  
+  reader.readAsText(file);
+}
+
+function showImportPreview(importData, newRiders) {
+  const previewSection = document.getElementById('previewSection');
+  const previewTable = document.getElementById('csvPreview');
+  const summaryDiv = document.getElementById('importSummary');
+  
+  let html = '<table style="width:100%; border-collapse:collapse; border:1px solid #e6e9ef; font-size: 0.9rem;">';
+  html += '<thead><tr style="background:#f8fafc;"><th>Rider</th><th>Date</th><th class="right">Pouch</th><th class="right">Bulky</th><th class="right">Items</th><th class="right">Total (₱)</th><th>Action</th></tr></thead><tbody>';
+  
+  const previewRows = importData.slice(0, 10);
+  let newEntries = 0;
+  let overrideImports = 0;
+  let skipManual = 0;
+  let skipUnknown = 0;
+  let totalPouches = 0;
+  let totalBulky = 0;
+  let totalAmount = 0;
+  
+  previewRows.forEach(row => {
+    const totalItems = row.pouch + row.bulky;
+    let actionBadge = '';
+    
+    switch(row.action) {
+      case 'new':
+        actionBadge = '<span style="color:#10b981;">New</span>';
+        newEntries++;
+        totalPouches += row.pouch;
+        totalBulky += row.bulky;
+        totalAmount += row.total;
+        break;
+      case 'override_import':
+        actionBadge = '<span style="color:#f59e0b;">Update Import</span>';
+        overrideImports++;
+        totalPouches += row.pouch;
+        totalBulky += row.bulky;
+        totalAmount += row.total;
+        break;
+      case 'skip_manual':
+        actionBadge = '<span style="color:#6b7280;">Skip (Manual)</span>';
+        skipManual++;
+        break;
+      case 'skip_unknown':
+        actionBadge = '<span style="color:#6b7280;">Skip</span>';
+        skipUnknown++;
+        break;
+    }
+    
+    html += `<tr>
+      <td>${row.rider}</td>
+      <td>${row.date}</td>
+      <td class="right">${row.pouch}</td>
+      <td class="right">${row.bulky}</td>
+      <td class="right">${totalItems}</td>
+      <td class="right">₱${row.total}</td>
+      <td>${actionBadge}</td>
+    </tr>`;
+  });
+  
+  html += '</tbody></table>';
+  
+  if (importData.length > 10) {
+    html += `<p class="muted" style="margin-top: 8px;">... and ${importData.length - 10} more rider-date combinations</p>`;
+  }
+  
+  previewTable.innerHTML = html;
+  
+  const totalRows = pendingImportData.allRows;
+  const totalGroups = importData.length;
+  let summaryHTML = `
+    <p><strong>File:</strong> ${pendingImportData.filename}</p>
+    <p><strong>Date Range:</strong> ${pendingImportData.dates.min} to ${pendingImportData.dates.max}</p>
+    <p><strong>Total CSV Rows:</strong> ${totalRows} rows</p>
+    <p><strong>Grouped by Rider/Date:</strong> ${totalGroups} unique combinations</p>
+    <p><strong>Smart Import Actions:</strong></p>
+    <ul style="margin: 8px 0;">
+      <li>✅ <strong>${newEntries}</strong> new entries will be added</li>
+      <li>🔄 <strong>${overrideImports}</strong> previous imports will be updated</li>
+      <li>⏭️ <strong>${skipManual}</strong> manual entries will be skipped (not overridden)</li>
+      <li>⏭️ <strong>${skipUnknown}</strong> other entries will be skipped</li>
+    </ul>
+    <p><strong>Total Items to Import:</strong> ${totalPouches + totalBulky} items (${totalPouches} Pouch + ${totalBulky} Bulky)</p>
+    <p><strong>Total Amount:</strong> ₱${totalAmount}</p>
+  `;
+  
+  if (newRiders.length > 0) {
+    summaryHTML += `<p style="color: #f59e0b; margin-top: 8px; font-weight: bold;">
+      <strong>New Riders to be Added (${newRiders.length}):</strong> 
+      ${newRiders.slice(0, 5).join(', ')}${newRiders.length > 5 ? ` and ${newRiders.length - 5} more` : ''}
+    </p>`;
+  }
+  
+  summaryDiv.innerHTML = summaryHTML;
+  
+  previewSection.style.display = 'block';
+  document.getElementById('importResult').innerHTML = '';
+  
+  previewSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function confirmImport() {
+  if (!pendingImportData || !pendingImportData.data.length) {
+    alert('No data to import');
+    return;
+  }
+  
+  const importData = pendingImportData.data;
+  const newRidersCount = pendingImportData.newRiders.length;
+  const today = new Date().toISOString().slice(0, 10);
+  
+  let confirmMessage = `Import ${pendingImportData.allRows} CSV rows?\n\n`;
+  confirmMessage += `Date Range: ${pendingImportData.dates.min} to ${pendingImportData.dates.max}\n`;
+  confirmMessage += `Grouped into ${pendingImportData.groupedRows} rider-date combinations\n\n`;
+  confirmMessage += `<strong>Smart Import Rules:</strong>\n`;
+  confirmMessage += `✅ Previous imports will be OVERRIDDEN\n`;
+  confirmMessage += `✅ Manual entries will be PRESERVED\n`;
+  confirmMessage += `✅ Cash advances from manual entries will be KEPT\n\n`;
+  
+  if (newRidersCount > 0) {
+    confirmMessage += `${newRidersCount} new riders will be added.\n`;
+  }
+  
+  if (!confirm(confirmMessage)) {
+    return;
+  }
+  
+  try {
+    let newCount = 0;
+    let updateCount = 0;
+    let skipManualCount = 0;
+    let skipOtherCount = 0;
+    let totalPouches = 0;
+    let totalBulky = 0;
+    
+    // Add new riders
+    pendingImportData.newRiders.forEach(riderName => {
+      if (!data.riders.some(r => r.name === riderName)) {
+        data.riders.push({name: riderName});
+      }
+    });
+    
+    // Process import data
+    importData.forEach(item => {
+      const existingIndex = data.records[currentMonth].transactions.findIndex(
+        t => t.rider === item.rider && t.date === item.date
+      );
+      
+      if (existingIndex >= 0) {
+        const existing = data.records[currentMonth].transactions[existingIndex];
+        
+        // Check source
+        if (existing.source === 'manual') {
+          // Skip manual entries
+          skipManualCount++;
+          return;
+        }
+        
+        // Override previous imports
+        // Keep advance and note from existing if they exist
+        const advance = existing.advance || 0;
+        const note = existing.note && existing.note.includes('Manual') ? existing.note : `Imported from CSV on ${today}`;
+        
+        // Update transaction
+        data.records[currentMonth].transactions[existingIndex] = {
+          rider: item.rider,
+          date: item.date,
+          pouch: item.pouch,
+          bulky: item.bulky,
+          advance: advance,
+          total: item.total,
+          net: item.total - advance,
+          note: note,
+          source: 'import'
+        };
+        
+        totalPouches += item.pouch;
+        totalBulky += item.bulky;
+        updateCount++;
+      } else {
+        // Add new transaction
+        data.records[currentMonth].transactions.push({
+          rider: item.rider,
+          date: item.date,
+          pouch: item.pouch,
+          bulky: item.bulky,
+          advance: 0,
+          total: item.total,
+          net: item.total,
+          note: `Imported from CSV on ${today}`,
+          source: 'import'
+        });
+        
+        totalPouches += item.pouch;
+        totalBulky += item.bulky;
+        newCount++;
+      }
+    });
+    
+    saveData();
+    
+    // Update import history
+    const totalAmount = (totalPouches * POUCH_RATE) + (totalBulky * BULKY_RATE);
+    
+    const importInfo = {
+      date: today,
+      filename: pendingImportData.filename,
+      rows: pendingImportData.allRows,
+      grouped: pendingImportData.groupedRows,
+      pouch: totalPouches,
+      bulky: totalBulky,
+      total: totalAmount,
+      newRiders: pendingImportData.newRiders.length,
+      dateRange: pendingImportData.dates,
+      added: newCount,
+      updated: updateCount,
+      skipped: skipManualCount + skipOtherCount,
+      timestamp: new Date().toISOString()
+    };
+    
+    updateImportHistory(importInfo);
+    
+    // Show success message
+    const resultDiv = document.getElementById('importResult');
+    let resultHTML = `
+      <div style="background: #d1fae5; padding: 16px; border-radius: 6px; margin: 12px 0;">
+        <h4 style="margin:0 0 8px 0; color: #065f46;">✅ Import Completed Successfully!</h4>
+        <p><strong>Date Range:</strong> ${pendingImportData.dates.min} to ${pendingImportData.dates.max}</p>
+        <p><strong>Results:</strong></p>
+        <ul style="margin: 8px 0;">
+          <li>📊 <strong>${pendingImportData.allRows}</strong> CSV rows processed</li>
+          <li>📦 <strong>${pendingImportData.groupedRows}</strong> rider-date combinations</li>
+          <li>✅ <strong>${newCount}</strong> new transactions added</li>
+          <li>🔄 <strong>${updateCount}</strong> previous imports updated</li>
+          <li>⏭️ <strong>${skipManualCount}</strong> manual entries preserved</li>
+          <li>💰 <strong>${totalPouches + totalBulky}</strong> total items (${totalPouches} Pouch + ${totalBulky} Bulky)</li>
+          <li>💰 <strong>₱${totalAmount}</strong> total amount</li>
+        </ul>
+        <p><strong>File:</strong> ${pendingImportData.filename}</p>
+        <p><em>Note: Manual entries were not overridden to preserve cash advances and notes.</em></p>
+    `;
+    
+    if (pendingImportData.newRiders.length > 0) {
+      resultHTML += `<p style="color: #f59e0b; margin-top: 8px;">
+        <strong>New Riders Added (${pendingImportData.newRiders.length}):</strong> 
+        ${pendingImportData.newRiders.slice(0, 5).join(', ')}${pendingImportData.newRiders.length > 5 ? ` and ${pendingImportData.newRiders.length - 5} more` : ''}
+      </p>`;
+    }
+    
+    resultHTML += `<p class="muted" style="margin-top: 8px;">Data has been added to the current month (${currentMonth})</p></div>`;
+    
+    resultDiv.innerHTML = resultHTML;
+    
+    // Reset and refresh
+    cancelImport();
+    refreshAll();
+    showTab('dashboard');
+    resultDiv.scrollIntoView({ behavior: 'smooth' });
+    
+  } catch (error) {
+    alert('Error during import: ' + error.message);
+    console.error(error);
+  }
+}
+
+function cancelImport() {
+  pendingImportData = null;
+  document.getElementById('previewSection').style.display = 'none';
+  document.getElementById('csvFileInput').value = '';
+}
+
+function updateImportHistory(importInfo) {
+  if (!data.importHistory) {
+    data.importHistory = [];
+  }
+  
+  data.importHistory.unshift(importInfo);
+  
+  if (data.importHistory.length > 50) {
+    data.importHistory = data.importHistory.slice(0, 50);
+  }
+  
+  saveData();
+  refreshImportHistory();
+}
+
+function refreshImportHistory() {
+  const tbody = document.querySelector('#importHistoryTable tbody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '';
+  
+  if (!data.importHistory || data.importHistory.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#6b7280;">No import history yet</td></tr>';
+    return;
+  }
+  
+  const sortedHistory = [...data.importHistory].sort((a, b) => 
+    new Date(b.timestamp) - new Date(a.timestamp)
+  );
+  
+  sortedHistory.forEach(importItem => {
+    let riderInfo = '';
+    if (importItem.newRiders > 0) {
+      riderInfo = `<span style="color:#f59e0b; font-size:0.9em;"> (+${importItem.newRiders} riders)</span>`;
+    }
+    
+    let dateRangeInfo = '';
+    if (importItem.dateRange) {
+      dateRangeInfo = `<br><small style="color:#6b7280">${importItem.dateRange.min} to ${importItem.dateRange.max}</small>`;
+    }
+    
+    let statsInfo = '';
+    if (importItem.added !== undefined && importItem.updated !== undefined) {
+      statsInfo = `<br><small style="color:#6b7280">Added: ${importItem.added}, Updated: ${importItem.updated}, Skipped: ${importItem.skipped}</small>`;
+    }
+    
+    tbody.innerHTML += `
+      <tr>
+        <td>${importItem.date}</td>
+        <td>${importItem.filename}${dateRangeInfo}</td>
+        <td class="right">${importItem.rows}</td>
+        <td class="right">${importItem.pouch}</td>
+        <td class="right">${importItem.bulky}</td>
+        <td class="right">₱${importItem.total}</td>
+        <td>${riderInfo}${statsInfo}</td>
+      </tr>
+    `;
+  });
+}
+
+/* ---------- EXPORTS ---------- */
+function downloadCSV(filename, csvContent){ 
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); 
+  const link = document.createElement('a'); 
+  link.href = URL.createObjectURL(blob); 
+  link.download = filename; 
+  document.body.appendChild(link); 
+  link.click(); 
+  document.body.removeChild(link); 
+}
+
+function exportAllTransactionsCSV(){ 
+  const all = data.records[currentMonth].transactions; 
+  if(all.length === 0){ 
+    alert('No transactions to export for this month.'); 
+    return; 
+  } 
+  
+  let csv = 'Rider,Date,Pouch,Bulky,Total,Advance,Net,Note,Source\n'; 
+  all.forEach(t =>{ 
+    const row = [
+      t.rider, 
+      t.date, 
+      t.pouch, 
+      t.bulky, 
+      t.total, 
+      t.advance, 
+      t.net, 
+      `"${(t.note||'').replace(/"/g,'""')}"`,
+      t.source || 'unknown'
+    ]; 
+    csv += row.join(',') + '\n'; 
+  }); 
+  
+  const fname = `rider_transactions_${currentMonth}.csv`; 
+  downloadCSV(fname,csv); 
+}
+
+function exportDcoCSV(){ 
+  const all = data.records[currentMonth].dcoAttendance; 
+  if(all.length === 0){ 
+    alert('No DCO records to export for this month.'); 
+    return; 
+  } 
+  
+  let csv = 'Date,DCO,Status,Amount,Advance\n'; 
+  all.forEach(r =>{ 
+    const row = [
+      r.date, 
+      r.name, 
+      r.status, 
+      r.amount, 
+      r.advance||0
+    ]; 
+    csv += row.join(',') + '\n'; 
+  }); 
+  
+  const fname = `dco_records_${currentMonth}.csv`; 
+  downloadCSV(fname,csv); 
+}
+
+function exportWeeklyCSV(){
+  const weeks = weeksInMonth(currentMonth);
+  let csv = 'Type,Week,Start,End,Metric1,Metric2,Metric3\n';
+  
+  const txs = data.records[currentMonth].transactions; 
+  const dcoRecs = data.records[currentMonth].dcoAttendance;
+  
+  weeks.forEach((w, i) =>{
+    const s = w.start;
+    const e = w.end;
+    
+    const weekTx = txs.filter(t => t.date >= s && t.date <= e);
+    const totalExpense = weekTx.reduce((a,b) => a + Number(b.total || 0), 0);
+    const cashAdvance = weekTx.reduce((a,b) => a + Number(b.advance || 0), 0);
+    const net = totalExpense - cashAdvance;
+    
+    csv += [
+      'Riders', 
+      `Week ${i+1}`, 
+      s, 
+      e, 
+      totalExpense, 
+      cashAdvance, 
+      net
+    ].join(',') + '\n';
+    
+    const recs = dcoRecs.filter(r => r.date >= s && r.date <= e);
+    const presentDays = recs.filter(r => r.status === 'Present').length;
+    const totalPay = recs.filter(r => r.status === 'Present').reduce((a,b) => a + Number(b.amount || 0), 0);
+    const dcoAdvance = recs.reduce((a,b) => a + Number(b.advance || 0), 0);
+    const dcoNet = totalPay - dcoAdvance;
+    
+    csv += [
+      'DCO', 
+      `Week ${i+1}`, 
+      s, 
+      e, 
+      presentDays, 
+      totalPay, 
+      dcoNet
+    ].join(',') + '\n';
+  });
+  
+  const fname = `weekly_summary_${currentMonth}.csv`; 
+  downloadCSV(fname,csv);
+}
+
+/* System backup (JSON) */
+function downloadSystemBackup(){ 
+  const json = JSON.stringify(data, null, 2); 
+  const fname = `rider_dco_backup_${new Date().toISOString().slice(0,10)}.json`; 
+  const blob = new Blob([json], { type: 'application/json' }); 
+  const link = document.createElement('a'); 
+  link.href = URL.createObjectURL(blob); 
+  link.download = fname; 
+  document.body.appendChild(link); 
+  link.click(); 
+  document.body.removeChild(link); 
+}
+
+/* ---------- INITIAL UI ---------- */
+// Set event listeners
+document.getElementById('histRiderSelect').addEventListener('change', refreshHistoryTable);
+
+// Initialize the app
+refreshAll();
+setupRiderSearch();
+</script>
+
+</body></html>
